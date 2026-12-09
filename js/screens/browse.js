@@ -8,6 +8,7 @@ const INFO_DELAY_MS = 110;
 const DEAL_MS = 380;
 const DEAL_STEP_MS = 60;
 const DEAL_MAX = 4;
+const UPGRADE_RADIUS = 2; // скільки карток праворуч і ліворуч отримують w780
 const REACH = 1.6; // |d| у картках, далі якого нахил і зсув не ростуть
 
 export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen } = {}) {
@@ -94,7 +95,9 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
   }
 
   function poster(title) {
-    const src = title.poster?.w780 ?? title.poster?.w342;
+    // Усі картки стартують з мініатюри w342 (вона ще й у кеші service worker), а w780 дотягується лише
+    // для карток поруч із поточною: 200 великих постерів одразу — це ~25 МБ і порожні картки.
+    const src = title.poster?.w342 ?? title.poster?.w780;
     if (!src) {
       return el(
         'div',
@@ -110,18 +113,26 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
       draggable: 'false',
       decoding: 'async',
     });
-    // Офлайн service worker віддає лише w342: якщо w780 не завантажився, беремо мініатюру.
-    const small = title.poster?.w342;
-    if (small && small !== src) {
-      img.addEventListener(
-        'error',
-        () => {
-          img.src = ctx.api.imgUrl(small);
-        },
-        { once: true },
-      );
-    }
+    const big = title.poster?.w780;
+    if (big && big !== src) img.dataset.big = big;
     return img;
+  }
+
+  /** Підміняє мініатюру на w780 для карток поруч із поточною; збій чи офлайн лишає w342. */
+  function upgradeNear(i) {
+    const slots = rail.children;
+    for (let k = Math.max(0, i - UPGRADE_RADIUS); k <= Math.min(slots.length - 1, i + UPGRADE_RADIUS); k += 1) {
+      const img = slots[k]?.querySelector?.('img[data-big]');
+      if (!img) continue;
+      const url = ctx.api.imgUrl(img.dataset.big);
+      delete img.dataset.big;
+      const loader = new Image();
+      loader.crossOrigin = 'anonymous';
+      loader.onload = () => {
+        if (!destroyed && img.isConnected) img.src = url;
+      };
+      loader.src = url;
+    }
   }
 
   function renderCards(start) {
@@ -190,6 +201,7 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
 
   function select(i) {
     current = i;
+    upgradeNear(i);
     const t = list[i];
     count.textContent = `${i + 1} з ${list.length}`;
     info.classList.add('is-out');

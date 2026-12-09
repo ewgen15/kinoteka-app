@@ -2,6 +2,7 @@
 
 .library {
   display: flex;
+  flex: 1 0 auto; /* без цього «Гортати» не заповнює екран і лишається на min-height */
   flex-direction: column;
   gap: var(--sp-3);
   min-width: 0;
