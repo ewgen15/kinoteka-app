@@ -1,0 +1,298 @@
+/* Екрани «Деталі» і «Превʼю» (DESIGN-BRIEF §4.3, §4.5). Кольори лише з tokens.css. */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: var(--sp-6);
+}
+
+/* ---------- обкладинка ---------- */
+.details-hero {
+  position: relative;
+  flex: none;
+  height: 60vh;
+  height: 60dvh;
+  min-height: 360px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.details-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.details-cover.is-empty {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22%;
+  background: linear-gradient(to bottom, var(--surface-2), var(--bg));
+  color: var(--text-3);
+}
+.details-cover.is-empty .icon {
+  width: 72px;
+  height: 72px;
+  stroke-width: 1.25;
+}
+/* скрим без шва: від прозорого до повного bg; текст лежить там, де ≥85 % */
+.details-scrim {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 62%;
+  background: linear-gradient(to bottom, var(--scrim-0) 0%, var(--scrim) 52%, var(--bg) 100%);
+  pointer-events: none;
+}
+.details-hero.is-empty .details-scrim {
+  background: none;
+}
+.details-nav {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--sp-2));
+  right: calc(env(safe-area-inset-right) + var(--sp-4));
+  left: calc(env(safe-area-inset-left) + var(--sp-4));
+  display: flex;
+  justify-content: space-between;
+}
+.details-nav .btn-icon {
+  background: rgb(var(--scrim-rgb) / 0.8);
+}
+
+/* ---------- тіло ---------- */
+.details-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-top: -112px;
+  padding: 0 var(--sp-4);
+}
+.details-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.details-title {
+  margin: 0;
+  text-wrap: balance;
+}
+.details-original,
+.details-meta {
+  margin: 0;
+}
+.details-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.details-no-ratings {
+  text-align: center;
+}
+.details-action {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.details-action .btn {
+  width: 100%;
+}
+.details-offline-note {
+  margin: calc(var(--sp-1) * -1) 0 0;
+  text-align: center;
+}
+.details-segments {
+  display: flex;
+  width: 100%;
+}
+.details-segments > button {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 32px;
+}
+.details-segments > button:disabled {
+  opacity: 0.6;
+}
+.details-rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+
+/* ---------- кадри ---------- */
+.details-stills {
+  display: flex;
+  gap: var(--sp-3);
+  margin: 0 calc(var(--sp-4) * -1);
+  padding: 0 var(--sp-4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--sp-4);
+  scrollbar-width: none;
+}
+.details-stills::-webkit-scrollbar {
+  display: none;
+}
+.details-still {
+  flex: none;
+  width: 280px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.details-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.details-still .placeholder {
+  border-radius: 0;
+}
+
+/* ---------- опис, жанри ---------- */
+.details-overview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+.details-overview {
+  margin: 0;
+  color: var(--text-1);
+}
+.details-overview.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.details-more-btn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-fg);
+  cursor: pointer;
+}
+.details-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.details-chip {
+  cursor: default;
+}
+
+/* ---------- де дивитись ---------- */
+.details-where {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.details-where p {
+  margin: 0;
+}
+.details-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+.details-provider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  width: 64px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.details-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.details-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.details-added {
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- скелетони ---------- */
+.details-sk-chip {
+  width: 96px;
+  height: 52px;
+  border-radius: var(--r-card);
+}
+.details-sk-btn {
+  height: 52px;
+  border-radius: var(--r-btn);
+}
+.details-sk-frame {
+  width: 280px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-card);
+}
+.details-sk-line {
+  height: 16px;
+  border-radius: 8px;
+}
+.details-sk-line.is-short {
+  width: 60%;
+}
+
+/* ---------- меню, видалення ---------- */
+.details-menu-item {
+  justify-content: flex-start;
+  width: 100%;
+  color: var(--danger);
+}
+.details-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.details-danger:active {
+  background: var(--surface-3);
+}
+.details-error {
+  padding: var(--sp-5) 0;
+}
+
+/* ---------- кадр на весь екран ---------- */
+.details-viewer {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.details-viewer > img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.details-viewer-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--sp-2));
+  right: calc(env(safe-area-inset-right) + var(--sp-4));
+}

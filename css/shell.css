@@ -1,0 +1,213 @@
+/* Оболонка: контейнер екрана, нижнє меню, банер, тост, розкладка шторки. Лише змінні з tokens.css. */
+
+[hidden] { display: none !important; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* прокрутка лише в контенті */
+#view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#screen-host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding:
+    calc(env(safe-area-inset-top) + var(--sp-2))
+    calc(env(safe-area-inset-right) + var(--sp-4))
+    var(--sp-5)
+    calc(env(safe-area-inset-left) + var(--sp-4));
+}
+
+/* Деталі й превʼю: обкладинка на весь екран, відступи задає сам екран */
+.screen[data-route="title"],
+.screen[data-route="preview"] {
+  padding: 0;
+}
+:root[data-tabbar="off"] .screen[data-route="title"],
+:root[data-tabbar="off"] .screen[data-route="preview"] {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+:root[data-route="connect"] .screen {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--sp-4));
+}
+
+/* ---------- банер ---------- */
+#banner-host {
+  flex: none;
+  padding:
+    calc(env(safe-area-inset-top) + var(--sp-2))
+    calc(env(safe-area-inset-right) + var(--sp-4))
+    0
+    calc(env(safe-area-inset-left) + var(--sp-4));
+}
+/* банер уже врахував верхню безпечну зону */
+#banner-host:not([hidden]) + #screen-host .screen:not([data-route="title"], [data-route="preview"]) {
+  padding-top: var(--sp-2);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-card);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  font-weight: 600;
+}
+.banner-offline { background: var(--warning-bg); }
+.banner-offline .icon { color: var(--warning); }
+.banner-error { background: var(--danger-bg); }
+.banner-error .icon { color: var(--danger); }
+.banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.banner-action,
+.toast-action {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--accent-fg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- нижнє меню ---------- */
+#tabbar {
+  display: flex;
+  flex: none;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 56px;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tab-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  transition: background-color var(--dur) ease-out;
+}
+.tab[aria-current="page"] { color: var(--accent-fg); }
+.tab[aria-current="page"] .tab-pill { background: var(--accent-soft); }
+
+/* ---------- тост ---------- */
+#toast-host {
+  position: fixed;
+  z-index: 30;
+  left: calc(env(safe-area-inset-left) + var(--sp-4));
+  right: calc(env(safe-area-inset-right) + var(--sp-4));
+  bottom: calc(env(safe-area-inset-bottom) + var(--sp-4));
+  pointer-events: none;
+}
+/* 16 px над меню (56 + рамка) */
+:root[data-tabbar="on"] #toast-host {
+  bottom: calc(env(safe-area-inset-bottom) + 57px + var(--sp-4));
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 48px;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-weight: 600;
+  line-height: var(--lh-body-strong);
+  pointer-events: auto;
+  animation: toast-in var(--dur) ease-out;
+}
+.toast.is-danger {
+  background: var(--danger-bg);
+}
+.toast-text {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@keyframes toast-in {
+  from { opacity: 0; }
+}
+
+/* ---------- шторка (вигляд — .sheet у base.css) ---------- */
+.sheet-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+/* фокус на самій панелі лише для читачів екрана — кільце не потрібне */
+.sheet:focus-visible { outline: none; }
+.sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--sp-3) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.screen-stub { margin: auto 0; }

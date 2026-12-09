@@ -1,0 +1,209 @@
+/* Екрани «Налаштування» і «Підключення» (DESIGN-BRIEF §4.6, §7). Кольори лише з tokens.css. */
+
+.screen-form {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  margin: 0;
+}
+.screen-form > .title-1 {
+  margin-bottom: var(--sp-1);
+}
+.screen-form > .section-label {
+  margin-top: var(--sp-5);
+}
+
+/* Поля: назва над полем, поле висотою 48 */
+.field-group {
+  margin-top: 0;
+}
+.field-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.field-block + .field-block {
+  margin-top: var(--sp-3);
+}
+/* підпис поля — не капсом, щоб відрізнятися від заголовка групи */
+.field-block .section-label {
+  margin-top: 0;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+.field-block .field {
+  min-width: 0;
+}
+.field-reveal {
+  flex: none;
+  min-height: 36px;
+  margin-right: calc(var(--sp-1) * -1);
+  padding: 0 var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--accent-fg);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connect-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.btn-block {
+  width: 100%;
+}
+
+/* статус перевірки з'єднання */
+.form-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 24px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  font-weight: 600;
+}
+.form-status:empty {
+  display: none;
+}
+.form-status .icon {
+  width: 20px;
+  height: 20px;
+}
+.form-status.is-success {
+  color: var(--success);
+}
+.form-status.is-danger {
+  color: var(--danger);
+}
+
+/* список-рядки (висота ≥52) */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-align: left;
+  box-sizing: border-box;
+  width: 100%;
+}
+.srow:last-child {
+  border-bottom: 0;
+}
+.srow-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.srow-sub {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-2);
+}
+.srow-value {
+  flex: none;
+  color: var(--text-2);
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.srow-action {
+  cursor: pointer;
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+.srow-action:active {
+  background: var(--surface-2);
+}
+.srow-action.is-destructive {
+  color: var(--danger);
+}
+
+/* кнопка підтвердження видалення в шторці */
+.btn-destructive {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.btn-destructive:active {
+  background: var(--danger-bg);
+  filter: brightness(1.2);
+}
+
+/* екран «Підключення» */
+.connect-form {
+  min-height: 100%;
+}
+.connect-hint {
+  margin: 0;
+}
+.connect-foot {
+  margin-top: auto;
+  padding-top: var(--sp-5);
+}
+.connect-foot .connect-submit {
+  width: 100%;
+}
+.connect-form .form-status {
+  margin-top: var(--sp-2);
+}
+
+/* атрибуції (§7) */
+.sources {
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+}
+.tmdb-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 36px;
+}
+.tmdb-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.tmdb-logo.is-missing {
+  display: none;
+}
+.attr {
+  margin: 0;
+  font-size: var(--fs-label);
+  line-height: var(--lh-label);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.attr b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+.attr.caption {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}

@@ -1,0 +1,260 @@
+/* Екран «Бібліотека» (DESIGN-BRIEF §4.1–4.2). Кольори лише з tokens.css. */
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.library [hidden] {
+  display: none !important;
+}
+
+.library-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.library-counter {
+  flex: none;
+}
+
+.library-field {
+  height: 44px;
+}
+.library-field input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.library-clear {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin-right: calc(var(--sp-2) * -1);
+  color: var(--text-2);
+}
+
+/* чипи: горизонтальна прокрутка до краю екрана */
+.library-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline: calc(var(--sp-4) * -1);
+  padding-inline: var(--sp-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.library-chips::-webkit-scrollbar {
+  display: none;
+}
+.library-chips .chip {
+  flex: none;
+}
+.library-chips-sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+
+/* сортування + перемикач вигляду */
+.library-sortrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.library-sort {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: var(--sp-1);
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.library-sort .icon {
+  flex: none;
+}
+.library-sort-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* вузький екран: підпис «Сортування:» зникає, щоб значення не обрізалось */
+@media (max-width: 430px) {
+  .library-sort-prefix {
+    display: none;
+  }
+}
+.library-view {
+  flex: none;
+  height: 32px;
+}
+.library-view > button {
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+}
+.library-view .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* сітка: 3 колонки, проміжок 8 */
+.library-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-2);
+  padding-top: var(--sp-1);
+}
+.library-grid .poster-card {
+  gap: var(--sp-1);
+}
+.library .poster-seen .icon {
+  width: 14px;
+  height: 14px;
+}
+.library-unmatched {
+  display: block;
+  margin-top: 2px;
+  color: var(--warning);
+}
+
+/* скелетони */
+.library-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.library-skeleton-poster {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+}
+.library-skeleton-line {
+  height: 12px;
+  border-radius: var(--r-pill);
+}
+.library-skeleton-line.is-short {
+  width: 60%;
+}
+
+/* порожні стани */
+.library-empty {
+  flex: 1 0 auto;
+}
+.library-empty .btn {
+  min-width: 200px;
+}
+.library-empty-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.library-browse {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 420px;
+}
+
+/* шторки */
+.library-options {
+  display: flex;
+  flex-direction: column;
+}
+.library-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+.library-option[aria-checked="true"] {
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+
+.library-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+.library-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.library-section p {
+  margin: 0;
+}
+.library-chipwrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.library-chipwrap .chip {
+  gap: var(--sp-2);
+}
+.library-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.library-years {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.library-year {
+  height: 44px;
+}
+.library-reset {
+  padding: var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--accent-fg);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+.library-reset:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+/* чипи на тлі шторки (surface-2) мають бути видимі */
+.sheet .chip {
+  background: var(--surface-3);
+}
+.sheet .chip.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent-fg);
+  color: var(--text-1);
+}
+.library-year {
+  min-width: 0;
+}
+.library-year input {
+  width: 100%;
+}

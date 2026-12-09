@@ -1,0 +1,164 @@
+/* Режим «Гортати» (DESIGN-BRIEF §4.8, palette.md §4). Фон — лише кольори; жодних зображень. */
+
+.browse {
+  --c1: var(--accent-soft);
+  --c2: var(--surface-2);
+  --c3: var(--surface-1);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+  overflow: hidden;
+}
+.browse-fx,
+.browse-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.browse-fx-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(120% 62% at 12% 8%, var(--c1), transparent 70%),
+    radial-gradient(110% 58% at 100% 34%, var(--c2), transparent 68%),
+    radial-gradient(130% 55% at 22% 76%, var(--c3), transparent 70%);
+}
+.browse-shade {
+  background: linear-gradient(transparent 55%, var(--scrim-60) 80%, var(--bg));
+}
+.browse-ui {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--sp-4) 0 var(--sp-4);
+}
+
+.browse-decks {
+  display: flex;
+  flex: none;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.browse-decks::-webkit-scrollbar { display: none; }
+.browse-decks .chip {
+  flex: none;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 var(--sp-4);
+}
+.browse-decks .chip.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.browse-rail {
+  --w: 240px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 calc(50% - var(--w) / 2);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.browse-rail::-webkit-scrollbar { display: none; }
+.browse-rail.is-drag {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.browse-slot {
+  position: relative;
+  flex: 0 0 var(--w);
+  scroll-snap-align: center;
+  scroll-snap-stop: normal;
+}
+.browse-card {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--r-browse);
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-media), 0 0 60px -8px var(--c1);
+  will-change: transform;
+}
+.browse-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.browse-card .placeholder { border-radius: var(--r-browse); }
+.browse-card .placeholder .icon { width: 48px; height: 48px; }
+.browse-card .placeholder .placeholder-title {
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.browse-info {
+  flex: none;
+  height: 128px;
+  padding: 0 var(--sp-5);
+  text-align: center;
+  transition: opacity 180ms, transform 180ms;
+}
+.browse-info.is-out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.browse-title {
+  margin: 2px 0 var(--sp-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.browse-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.browse-tag {
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.browse-count {
+  flex: none;
+  margin-bottom: var(--sp-3);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.browse-open {
+  flex: none;
+  margin: 0 var(--sp-4);
+}
+.browse-empty {
+  margin: auto;
+  padding: var(--sp-5);
+  text-align: center;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browse-card { will-change: auto; }
+  .browse-info { transition: none; }
+}

@@ -1,0 +1,152 @@
+/* Екран «Додати» (DESIGN-BRIEF §4.4). Кольори лише з tokens.css. */
+
+.add-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.add-screen [hidden] {
+  display: none !important;
+}
+
+.add-field {
+  width: 100%;
+  cursor: text;
+}
+.add-field.is-disabled {
+  opacity: 0.5;
+}
+.add-field input:disabled {
+  color: var(--text-3);
+}
+.add-field input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.add-clear {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  margin-right: calc(var(--sp-1) * -1);
+  color: var(--text-2);
+}
+
+.add-segments {
+  display: flex;
+  width: 100%;
+}
+.add-segments > button {
+  flex: 1 1 0;
+  justify-content: center;
+  height: 32px;
+}
+
+.add-idle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.add-idle .section-label {
+  margin-top: var(--sp-3);
+}
+
+.add-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-2);
+  text-align: center;
+}
+.add-state .icon {
+  width: 32px;
+  height: 32px;
+  color: var(--text-3);
+}
+
+/* список результатів */
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.result-list .result-row {
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-3);
+  box-sizing: border-box;
+}
+.result-list .result-row.is-skeleton {
+  pointer-events: none;
+}
+.result-list .result-row.is-busy .result-main {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.result-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--sp-3);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.result-list .result-thumb {
+  display: block;
+}
+.result-list .result-thumb .placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.result-list .result-thumb .icon {
+  width: 20px;
+  height: 20px;
+}
+.result-list .result-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.result-list .result-sub {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.result-list .result-original {
+  color: var(--text-2);
+}
+.result-status {
+  display: block;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: 600;
+  color: var(--success);
+}
+.result-list .btn-add {
+  flex: none;
+}
+.result-list .btn-add:disabled {
+  pointer-events: none;
+}
+
+/* скелетони: 5 рядків під час завантаження */
+.result-list .skeleton-line {
+  display: block;
+  width: 90%;
+  height: 14px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+}
+.result-list .skeleton-line.skeleton-short {
+  width: 55%;
+  height: 12px;
+  margin-bottom: 0;
+}
