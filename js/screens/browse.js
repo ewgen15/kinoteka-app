@@ -8,7 +8,10 @@ const INFO_DELAY_MS = 110;
 const DEAL_MS = 380;
 const DEAL_STEP_MS = 60;
 const DEAL_MAX = 4;
+const LOAD_AHEAD = 10; // скільки мініатюр завантажувати наперед (початково перші 10)
+const LOAD_BEHIND = 3;
 const UPGRADE_RADIUS = 2; // скільки карток праворуч і ліворуч отримують w780
+const WINDOW = 3; // скільки карток праворуч і ліворуч від центру отримують нахил і фон
 const REACH = 1.6; // |d| у картках, далі якого нахил і зсув не ростуть
 
 export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen } = {}) {
@@ -25,6 +28,8 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
   let dragStart = 0;
   let dragTimer = 0;
   let destroyed = false;
+  let paintedLo = 0;
+  let paintedHi = -1;
 
   const root = el('div', { class: 'browse' });
   const fx = el('div', { class: 'browse-fx', 'aria-hidden': 'true' });
@@ -106,24 +111,31 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
         el('span', { class: 'placeholder-title' }, title.title_uk || title.title_original || ''),
       );
     }
+    // src ставимо пізніше (loadNear): спершу лише найближчі картки, решта підвантажується під час гортання.
     const img = el('img', {
-      src: ctx.api.imgUrl(src),
       alt: title.title_uk || title.title_original || '',
       crossorigin: 'anonymous',
       draggable: 'false',
       decoding: 'async',
     });
+    img.dataset.src = src;
     const big = title.poster?.w780;
     if (big && big !== src) img.dataset.big = big;
     return img;
   }
 
-  /** Підміняє мініатюру на w780 для карток поруч із поточною; збій чи офлайн лишає w342. */
-  function upgradeNear(i) {
+  /** Підвантажує мініатюри для найближчих карток, а для центральних ±UPGRADE_RADIUS ще й w780. */
+  function loadNear(i) {
     const slots = rail.children;
-    for (let k = Math.max(0, i - UPGRADE_RADIUS); k <= Math.min(slots.length - 1, i + UPGRADE_RADIUS); k += 1) {
-      const img = slots[k]?.querySelector?.('img[data-big]');
-      if (!img) continue;
+    const from = Math.max(0, i - LOAD_BEHIND);
+    const to = Math.min(slots.length - 1, i + LOAD_AHEAD);
+    for (let k = from; k <= to; k += 1) {
+      const img = slots[k]?.querySelector?.('img');
+      if (img?.dataset.src) {
+        img.src = ctx.api.imgUrl(img.dataset.src);
+        delete img.dataset.src;
+      }
+      if (Math.abs(k - i) > UPGRADE_RADIUS || !img?.dataset.big || img.dataset.src) continue;
       const url = ctx.api.imgUrl(img.dataset.big);
       delete img.dataset.big;
       const loader = new Image();
@@ -162,6 +174,8 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
         return slot;
       }),
     );
+    paintedLo = 0;
+    paintedHi = -1;
     size();
     go(start, false);
     paint();
@@ -172,36 +186,53 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen }
     rail.style.setProperty('--w', `${Math.max(0, Math.round(w))}px`);
   }
 
+  // Малюємо лише картки поруч із центром і без читання розкладки в циклі: слоти однакової ширини,
+  // тож відстань d = i - scrollLeft / w. Раніше 211 читань offsetLeft за кадр давали «звичайний слайдер».
   function paint() {
-    const slots = [...rail.children].filter((s) => s.classList.contains('browse-slot'));
-    if (!slots.length) return;
+    const slots = rail.children;
+    const n = list.length;
+    if (!n || slots.length !== n) return;
     const w = slots[0].offsetWidth || 1;
-    const first = slots[0].offsetLeft;
-    let best = 0;
-    let min = Infinity;
-    slots.forEach((slot, i) => {
-      const d = (slot.offsetLeft - first - rail.scrollLeft) / w; // відстань від центру в картках
+    const pos = rail.scrollLeft / w;
+    const best = Math.max(0, Math.min(n - 1, Math.round(pos)));
+    const lo = Math.max(0, Math.floor(pos) - WINDOW);
+    const hi = Math.min(n - 1, Math.ceil(pos) + WINDOW);
+    for (let i = paintedLo; i <= paintedHi; i += 1) {
+      if (i >= lo && i <= hi) continue;
+      reset(i);
+    }
+    for (let i = lo; i <= hi; i += 1) {
+      const d = i - pos; // відстань від центру в картках
       const a = Math.abs(d);
       const c = Math.max(-REACH, Math.min(REACH, d));
-      if (a < min) {
-        min = a;
-        best = i;
-      }
       const layer = fx.children[i];
       if (layer) layer.style.opacity = Math.max(0, 1 - a).toFixed(3);
-      if (calm) return;
+      if (calm) continue;
+      const slot = slots[i];
       const card = slot.firstChild;
       const near = Math.min(a, 1);
       card.style.transform = `translate(${-c * w * 0.035}px, ${Math.min(a, REACH) * 18}px) rotate(${c * 6}deg) scale(${1 - near * 0.13})`;
       card.style.filter = `brightness(${1 - near * 0.35})`;
       slot.style.zIndex = String(100 - Math.round(a * 10));
-    });
+    }
+    paintedLo = lo;
+    paintedHi = hi;
     if (best !== current) select(best);
+  }
+
+  function reset(i) {
+    const slot = rail.children[i];
+    const layer = fx.children[i];
+    if (layer) layer.style.opacity = '0';
+    if (!slot || calm) return;
+    slot.firstChild.style.transform = '';
+    slot.firstChild.style.filter = '';
+    slot.style.zIndex = '';
   }
 
   function select(i) {
     current = i;
-    upgradeNear(i);
+    loadNear(i);
     const t = list[i];
     count.textContent = `${i + 1} з ${list.length}`;
     info.classList.add('is-out');
