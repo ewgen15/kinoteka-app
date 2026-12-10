@@ -5,6 +5,7 @@ const PREFIX = 'kinoteka.';
 const DB_NAME = 'kinoteka';
 const DB_STORE = 'kv';
 const SNAPSHOT_KEY = 'snapshot';
+const TITLE_PREFIX = 'title:';
 
 const memory = new Map();
 const settingsListeners = new Set();
@@ -99,6 +100,31 @@ export const store = {
       await idb('readwrite', (s) => s.put(record, SNAPSHOT_KEY));
     } catch {
       // знімок — лише кеш
+    }
+  },
+
+  /** Повні деталі тайтла (для миттєвого відкриття й офлайну) → обʼєкт | null. */
+  async loadTitle(id) {
+    try {
+      return (await idb('readonly', (s) => s.get(TITLE_PREFIX + id))) ?? null;
+    } catch {
+      return null;
+    }
+  },
+
+  async saveTitle(id, data) {
+    try {
+      await idb('readwrite', (s) => s.put(data, TITLE_PREFIX + id));
+    } catch {
+      // кеш деталей необовʼязковий
+    }
+  },
+
+  async deleteTitle(id) {
+    try {
+      await idb('readwrite', (s) => s.delete(TITLE_PREFIX + id));
+    } catch {
+      // нема чого чистити
     }
   },
 

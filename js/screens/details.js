@@ -114,9 +114,18 @@ function createDetails(container, ctx, params) {
         : null,
     );
     let media;
-    if (src) {
+    // поки вантажаться повні дані, обкладинка ще не відома (у знімку лише постер): не показуємо
+    // «стару» картинку, яка потім змінюється на кадр, а лише темне тло, і кадр з'являється плавно
+    const waiting = !full && !loadFailed;
+    if (waiting) {
+      media = el('div', { class: 'details-cover is-waiting' });
+      heroEl.classList.remove('is-empty');
+    } else if (src) {
       media = image(src);
       media.classList.add('details-cover');
+      const reveal = () => media.classList.add('is-ready');
+      media.addEventListener('load', reveal, { once: true });
+      if (media.complete) reveal();
       media.addEventListener('error', () => {
         media.replaceWith(el('div', { class: 'details-cover is-empty' }, icon('film')));
         heroEl.classList.add('is-empty');
@@ -124,7 +133,7 @@ function createDetails(container, ctx, params) {
     } else {
       media = el('div', { class: 'details-cover is-empty' }, icon('film'));
     }
-    heroEl.classList.toggle('is-empty', !src);
+    if (!waiting) heroEl.classList.toggle('is-empty', !src);
     fill(heroEl, media, el('div', { class: 'details-scrim' }), nav);
   }
 
@@ -574,8 +583,13 @@ function createDetails(container, ctx, params) {
     loadFailed = null;
     full = false;
     if (!isPreview) {
-      data = ctx.snapshot.get()?.titles?.find((t) => t.id === params.id) ?? null;
-      status = data?.status ?? null;
+      const card = ctx.snapshot.get()?.titles?.find((t) => t.id === params.id) ?? null;
+      // повні деталі з минулого відкриття: сторінка зʼявляється одразу (і офлайн), потім оновлюється з сервера
+      const cached = await ctx.store.loadTitle(params.id);
+      if (destroyed) return;
+      data = cached ?? card;
+      full = Boolean(cached);
+      status = card?.status ?? cached?.status ?? null;
     }
     renderAll();
     try {
@@ -584,6 +598,7 @@ function createDetails(container, ctx, params) {
       data = result;
       full = true;
       status = result.status;
+      if (!isPreview) ctx.store.saveTitle(params.id, result);
       if (isPreview && result.duplicate_of) {
         duplicateId = result.duplicate_of;
         phase = 'duplicate';
@@ -596,6 +611,7 @@ function createDetails(container, ctx, params) {
         bannerShown = true;
         return;
       }
+      if (error.code === 'not_found' && !isPreview) ctx.store.deleteTitle(params.id);
       loadFailed = error;
     }
     renderAll();

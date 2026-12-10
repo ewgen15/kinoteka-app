@@ -25,6 +25,16 @@
   object-fit: cover;
   object-position: center top;
 }
+.details-cover.is-waiting {
+  background: var(--surface-2);
+}
+img.details-cover {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+img.details-cover.is-ready {
+  opacity: 1;
+}
 .details-cover.is-empty {
   display: flex;
   align-items: flex-start;
