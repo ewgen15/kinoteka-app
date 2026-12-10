@@ -21,8 +21,6 @@
   flex: none;
 }
 
-.library.is-browse .library-field { display: none; }
-.library.is-browse { margin-bottom: calc(-1 * var(--sp-5)); } /* знімає нижній відступ екрана: картці потрібна кожна висота */
 .library-field {
   height: 44px;
 }
@@ -116,6 +114,12 @@
   flex-direction: column;
   min-width: 0;
 }
+.library-content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
 .library-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -166,12 +170,13 @@
   align-items: center;
   gap: var(--sp-3);
 }
-.library-browse {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 340px;
+/* «Гортати» — попап на весь екран (browse.css); сюди лише заглушка, якщо модуль не завантажився */
+.library-browse .library-stub {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  justify-content: center;
+  background: var(--bg);
 }
 
 /* шторки */

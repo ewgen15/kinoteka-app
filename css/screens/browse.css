@@ -1,16 +1,43 @@
-/* Режим «Гортати» (DESIGN-BRIEF §4.8, palette.md §4). Фон — лише кольори; жодних зображень. */
+/* Режим «Гортати»: повноекранний попап поверх бібліотеки (Design/prototype/browse-immersive-demo.html).
+   Фон — лише кольори з палітри постера; жодних зображень. Кольори лише з tokens.css. */
 
 .browse {
-  --c1: var(--accent-soft);
-  --c2: var(--surface-2);
-  --c3: var(--surface-1);
-  position: relative;
-  flex: 1;
+  position: fixed;
+  inset: 0;
+  z-index: 25; /* над нижнім меню і банером, під тостами (30) */
   display: flex;
   flex-direction: column;
-  min-height: 340px; /* у Safari вікно нижче за повний екран: кнопка «Відкрити» мусить лишатись над меню */
   overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none; /* жест на попапі не прокручує бібліотеку під ним; рейка має свій pan-x */
+  background: var(--bg);
+  border-radius: 0;
+  animation: browse-in 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.browse.is-closing {
+  animation: browse-out 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes browse-in {
+  from {
+    transform: translateY(105%);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  }
+  to {
+    transform: none;
+    border-radius: 0;
+  }
+}
+@keyframes browse-out {
+  from {
+    transform: none;
+    border-radius: 0;
+  }
+  to {
+    transform: translateY(105%);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  }
+}
+
 .browse-fx,
 .browse-shade {
   position: absolute;
@@ -27,72 +54,94 @@
     radial-gradient(130% 55% at 22% 76%, var(--c3), transparent 70%);
 }
 .browse-shade {
-  background: linear-gradient(transparent 55%, var(--scrim-60) 80%, var(--bg));
-}
-.browse-ui {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  padding: var(--sp-2) 0 var(--sp-3);
+  background: linear-gradient(transparent 35%, var(--scrim-60) 82%, var(--bg));
 }
 
-.browse-decks {
+/* вміст над фоном і затемненням */
+.browse-top,
+.browse-rail,
+.browse-info,
+.browse-open {
+  position: relative;
+  z-index: 1;
+}
+
+.browse-top {
   display: flex;
   flex: none;
-  gap: var(--sp-2);
-  padding: 0 var(--sp-4);
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 10px) var(--sp-4) 0;
 }
-.browse-decks::-webkit-scrollbar { display: none; }
-.browse-decks .chip {
-  flex: none;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 var(--sp-4);
+.browse-close,
+.browse-count {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  min-width: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
-.browse-decks .chip.is-on {
-  background: var(--accent);
-  color: var(--on-accent);
+.browse-close {
+  color: var(--text-1);
+  cursor: pointer;
+}
+.browse-close .icon {
+  width: 20px;
+  height: 20px;
+}
+.browse-count {
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 .browse-rail {
-  --w: 240px;
-  position: relative;
+  --cw: 260px;
+  --sw: 208px;
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0 calc(50% - var(--w) / 2);
+  padding: 0 calc(50% - var(--sw) / 2);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   outline: none;
   cursor: grab;
+  touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
 }
-.browse-rail::-webkit-scrollbar { display: none; }
+.browse-rail::-webkit-scrollbar {
+  display: none;
+}
 .browse-rail.is-drag {
   scroll-snap-type: none;
   cursor: grabbing;
 }
 .browse-slot {
   position: relative;
-  flex: 0 0 var(--w);
+  flex: 0 0 var(--sw);
+  height: calc(var(--cw) * 1.5);
   scroll-snap-align: center;
   scroll-snap-stop: normal;
 }
 .browse-card {
-  width: 100%;
-  aspect-ratio: 2 / 3;
+  position: absolute;
+  top: 0;
+  left: calc((var(--sw) - var(--cw)) / 2);
+  width: var(--cw);
+  height: 100%;
   border-radius: var(--r-browse);
   overflow: hidden;
   background: var(--surface-2);
-  box-shadow: var(--shadow-media), 0 0 60px -8px var(--c1);
+  box-shadow: var(--shadow-media);
+  transform-origin: 50% 105%;
   will-change: transform;
 }
 .browse-card img {
@@ -101,8 +150,13 @@
   object-fit: cover;
   pointer-events: none;
 }
-.browse-card .placeholder { border-radius: var(--r-browse); }
-.browse-card .placeholder .icon { width: 48px; height: 48px; }
+.browse-card .placeholder {
+  border-radius: var(--r-browse);
+}
+.browse-card .placeholder .icon {
+  width: 48px;
+  height: 48px;
+}
 .browse-card .placeholder .placeholder-title {
   left: var(--sp-4);
   right: var(--sp-4);
@@ -131,7 +185,7 @@
 }
 .browse-tags {
   display: flex;
-  flex-wrap: nowrap; /* один рядок: довгі жанри скорочуються, а не штовхають кнопку під меню */
+  flex-wrap: nowrap; /* один рядок: довгі жанри скорочуються, а не штовхають кнопку */
   justify-content: center;
   gap: var(--sp-2);
 }
@@ -145,22 +199,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.browse-tag:last-child { flex: none; }
-.browse-count {
-  /* поверх кута рейки, щоб не забирати висоту в карток */
-  position: absolute;
-  top: 56px;
-  right: var(--sp-4);
-  z-index: 200;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
+.browse-tag:last-child {
+  flex: none;
 }
+
 .browse-open {
   flex: none;
-  margin: 0 var(--sp-4);
+  min-height: 54px;
+  margin: 6px var(--sp-5) calc(env(safe-area-inset-bottom) + 20px);
+  border-radius: var(--r-pill);
 }
 .browse-empty {
   margin: auto;
@@ -170,6 +217,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .browse-card { will-change: auto; }
-  .browse-info { transition: none; }
+  .browse,
+  .browse.is-closing {
+    animation: none;
+  }
+  .browse-info {
+    transition: none;
+  }
+  .browse-card {
+    will-change: auto;
+  }
 }

@@ -12,7 +12,7 @@ import {
 import { el, format, icon, sheet } from '../ui.js';
 
 const SKELETONS = 9;
-const SEARCH_DEBOUNCE_BROWSE = 200;
+const GRID_BEHIND_POPUP = 18; // під попапом «Гортати» сітка потрібна лише для анімації: решту постерів не вантажимо
 const STATUSES = [
   ['all', 'Усі'],
   ['to_watch', 'У списку'],
@@ -50,7 +50,8 @@ function createLibrary(container, ctx, params) {
   let view = params.view === 'browse' ? 'browse' : 'grid';
   let loadError = false;
   let browse = null; // {destroy()} змонтованого «Гортати»
-  let browseTimer = 0;
+  let browseKey = null; // id титулів, з якими змонтовано «Гортати» (або монтується)
+  let browseToken = 0; // відсікає відповідь динамічного імпорту, що запізнилась
 
   const data = () => ctx.snapshot.get();
 
@@ -69,7 +70,7 @@ function createLibrary(container, ctx, params) {
     enterkeyhint: 'search',
     oninput: () => {
       filters.q = input.value;
-      update({ debounceBrowse: true });
+      update();
     },
   });
   input.value = filters.q;
@@ -142,7 +143,10 @@ function createLibrary(container, ctx, params) {
   );
   const viewSwitch = el('div', { class: 'segmented library-view', role: 'group', 'aria-label': 'Вигляд' }, viewButtons);
 
-  const body = el('div', { class: 'library-body' });
+  // сітка (або стан) міняється в content; browseHost лишається на місці, тож попап не перемонтовується
+  const content = el('div', { class: 'library-content' });
+  const browseHost = el('div', { class: 'library-browse' });
+  const body = el('div', { class: 'library-body' }, content, browseHost);
 
   const root = el(
     'div',
@@ -177,7 +181,7 @@ function createLibrary(container, ctx, params) {
     return { snap, all, shown: applyAll(all, filters, sort) };
   }
 
-  function update({ debounceBrowse = false } = {}) {
+  function update() {
     if (destroyed) return;
     session.filters = filters;
     session.sort = sort;
@@ -200,15 +204,13 @@ function createLibrary(container, ctx, params) {
     );
     sortButton.setAttribute('aria-label', `Сортування: ${SORTS.find((s) => s.id === sort).label}`);
     sortButton.disabled = loading;
-    // у «Гортати» місце потрібне картці: порожнє поле пошуку ховаємо (див. library.css)
-    root.classList.toggle('is-browse', view === 'browse' && !input.value);
     for (const button of viewButtons) {
       const on = button.dataset.view === view;
       button.classList.toggle('is-on', on);
       button.setAttribute('aria-pressed', String(on));
     }
 
-    renderBody({ snap, all, shown, loading, narrowed, debounceBrowse });
+    renderBody({ snap, all, shown, loading });
   }
 
   function setChip(chip, on, loading) {
@@ -219,51 +221,51 @@ function createLibrary(container, ctx, params) {
   }
 
   function stopBrowse() {
-    clearTimeout(browseTimer);
+    browseToken += 1; // усе, що ще імпортується, уже не монтуємо
     browse?.destroy();
     browse = null;
+    browseKey = null;
+    browseHost.replaceChildren();
   }
 
-  function renderBody({ snap, all, shown, loading, narrowed, debounceBrowse }) {
-    const keepBrowse = view === 'browse' && browse !== null && debounceBrowse;
-    if (!keepBrowse) stopBrowse();
+  function renderBody({ snap, all, shown, loading }) {
+    const browsing = view === 'browse' && Boolean(snap) && all.length > 0 && shown.length > 0 && !loading;
+    if (!browsing) stopBrowse();
 
-    if (loading) return body.replaceChildren(skeletons());
-    if (!snap) return body.replaceChildren(emptyLibrary({ canAdd: false }));
-    if (all.length === 0) return body.replaceChildren(emptyLibrary({ canAdd: true }));
-    if (shown.length === 0) return body.replaceChildren(notFound());
+    if (loading) return content.replaceChildren(skeletons());
+    if (!snap) return content.replaceChildren(emptyLibrary({ canAdd: false }));
+    if (all.length === 0) return content.replaceChildren(emptyLibrary({ canAdd: true }));
+    if (shown.length === 0) return content.replaceChildren(notFound());
 
-    if (view === 'browse') {
-      const mountBrowse = () => {
-        if (destroyed) return;
-        stopBrowse();
-        const host = el('div', { class: 'library-browse' });
-        body.replaceChildren(host);
-        mountBrowseInto(host, shown, snap.genres ?? []);
-      };
-      if (debounceBrowse) {
-        clearTimeout(browseTimer);
-        browseTimer = setTimeout(mountBrowse, SEARCH_DEBOUNCE_BROWSE);
-      } else mountBrowse();
-      return;
-    }
-    body.replaceChildren(grid(shown));
+    // сітка лишається під попапом «Гортати»
+    content.replaceChildren(grid(browsing ? shown.slice(0, GRID_BEHIND_POPUP) : shown));
+    if (browsing) mountBrowseOnce(shown, snap.genres ?? []);
   }
 
-  async function mountBrowseInto(host, titles, genres) {
+  function mountBrowseOnce(titles, genres) {
+    const key = titles.map((t) => t.id).join(',');
+    if (key === browseKey) return; // змінився знімок, а список той самий: попап не чіпаємо
+    stopBrowse();
+    browseKey = key;
+    mountBrowseInto(titles, genres);
+  }
+
+  async function mountBrowseInto(titles, genres) {
+    const token = browseToken;
     try {
       const module = await import('./browse.js');
-      if (destroyed || !host.isConnected) return;
-      browse = module.mountBrowse(host, {
+      if (destroyed || token !== browseToken) return;
+      browse = module.mountBrowse(browseHost, {
         titles,
         genres,
         ctx,
         onOpen: (id) => ctx.navigate(`#/title/${id}`),
+        onClose: () => setView('grid'),
       });
     } catch (error) {
       console.warn(error);
-      if (destroyed || !host.isConnected) return;
-      host.replaceChildren(
+      if (destroyed || token !== browseToken) return;
+      browseHost.replaceChildren(
         el(
           'div',
           { class: 'empty library-stub' },
