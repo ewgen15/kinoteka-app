@@ -296,3 +296,9 @@
   top: calc(env(safe-area-inset-top) + var(--sp-2));
   right: calc(env(safe-area-inset-right) + var(--sp-4));
 }
+
+.details-trailer {
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  text-decoration: none;
+}

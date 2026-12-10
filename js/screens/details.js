@@ -93,9 +93,14 @@ function createDetails(container, ctx, params) {
 
   /* ---------- обкладинка ---------- */
 
+  // обкладинка — кадр без тексту (обрізається по вертикалі); постер лише коли кадрів нема.
+  // Кадр з обкладинки не повторюється в рядку кадрів.
+  function heroStill() {
+    return data?.stills?.find((s) => s?.w780)?.w780 || null;
+  }
+
   function heroSource() {
-    const still = data?.stills?.find((s) => s?.w780)?.w780;
-    return ctx.api.imgUrl(still || data?.poster?.w780 || data?.poster?.w342 || null);
+    return ctx.api.imgUrl(heroStill() || data?.poster?.w780 || data?.poster?.w342 || null);
   }
 
   function renderHero() {
@@ -200,7 +205,26 @@ function createDetails(container, ctx, params) {
       },
       watched ? '✓ Переглянуто · повернути в список' : 'Позначити переглянутим',
     );
-    fill(actionEl, button, offlineNote());
+    fill(actionEl, button, trailerLink(), offlineNote());
+  }
+
+  // трейлер: українською, а коли її нема — англійською (з позначкою)
+  function trailerLink() {
+    const trailer = data?.trailer;
+    if (!trailer?.url) return null;
+    const uk = trailer.lang === 'uk';
+    return el(
+      'a',
+      {
+        class: 'btn btn-outline details-trailer',
+        href: trailer.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': uk ? 'Дивитись трейлер українською' : 'Дивитись трейлер англійською',
+      },
+      el('span', { class: 'details-trailer-flag', 'aria-hidden': 'true' }, uk ? '🇺🇦' : '🇬🇧'),
+      'Дивитись трейлер',
+    );
   }
 
   function renderPreviewAction() {
@@ -249,7 +273,7 @@ function createDetails(container, ctx, params) {
         ),
       ),
     );
-    fill(actionEl, button, offlineNote(), segments);
+    fill(actionEl, button, trailerLink(), offlineNote(), segments);
   }
 
   /* ---------- решта: кадри, опис, жанри, платформи ---------- */
@@ -284,7 +308,8 @@ function createDetails(container, ctx, params) {
   }
 
   function stillsBlock() {
-    const stills = (data.stills || []).map((s) => s?.w780).filter(Boolean);
+    const used = heroStill();
+    const stills = (data.stills || []).map((s) => s?.w780).filter((src) => src && src !== used);
     if (!stills.length) return null;
     return el(
       'div',
