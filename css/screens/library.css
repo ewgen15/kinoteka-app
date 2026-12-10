@@ -21,6 +21,8 @@
   flex: none;
 }
 
+.library.is-browse .library-field { display: none; }
+.library.is-browse { margin-bottom: calc(-1 * var(--sp-5)); } /* знімає нижній відступ екрана: картці потрібна кожна висота */
 .library-field {
   height: 44px;
 }
@@ -169,7 +171,7 @@
   flex: 1 0 auto;
   flex-direction: column;
   min-width: 0;
-  min-height: 420px;
+  min-height: 340px;
 }
 
 /* шторки */

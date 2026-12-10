@@ -200,6 +200,8 @@ function createLibrary(container, ctx, params) {
     );
     sortButton.setAttribute('aria-label', `Сортування: ${SORTS.find((s) => s.id === sort).label}`);
     sortButton.disabled = loading;
+    // у «Гортати» місце потрібне картці: порожнє поле пошуку ховаємо (див. library.css)
+    root.classList.toggle('is-browse', view === 'browse' && !input.value);
     for (const button of viewButtons) {
       const on = button.dataset.view === view;
       button.classList.toggle('is-on', on);
