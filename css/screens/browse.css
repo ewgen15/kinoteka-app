@@ -175,6 +175,14 @@
   opacity: 0;
   transform: translateY(8px);
 }
+.browse-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browse-original {
+  color: var(--text-3);
+}
 .browse-title {
   margin: 2px 0 var(--sp-3);
   display: -webkit-box;

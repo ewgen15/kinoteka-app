@@ -205,6 +205,12 @@ export const format = {
 
   ratingSource: (source) => RATING_SOURCES[source] ?? source,
 
+  // оригінальна назва, якщо вона відрізняється від української; інакше ''
+  originalTitle(title) {
+    const original = title.title_original;
+    return original && original !== title.title_uk ? original : '';
+  },
+
   /** Значення без джерела: «8,3»; для шкали 100 — «93%». */
   ratingValue(rating) {
     if (!rating || rating.value === null || rating.value === undefined) return '';

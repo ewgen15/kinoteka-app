@@ -374,6 +374,7 @@ function createLibrary(container, ctx, params) {
         showRating ? el('span', { class: 'poster-rating' }, format.ratingValue(title.rating)) : null,
       ),
       el('span', { class: 'poster-title' }, title.title_uk),
+      format.originalTitle(title) ? el('span', { class: 'poster-original' }, format.originalTitle(title)) : null,
       el(
         'span',
         { class: 'poster-meta' },

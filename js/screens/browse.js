@@ -206,7 +206,12 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen, 
       const names = (t.genre_ids ?? []).map((id) => genreName(id)).filter(Boolean).slice(0, 2);
       const rating = format.ratingValue(t.rating); // без назви джерела: тегам у рядку бракує місця
       info.replaceChildren(
-        el('div', { class: 'caption text-2' }, t.year ?? ''),
+        el(
+          'div',
+          { class: 'browse-sub caption text-2' },
+          t.year ?? '',
+          format.originalTitle(t) ? el('span', { class: 'browse-original' }, ` · ${format.originalTitle(t)}`) : null,
+        ),
         el('h2', { class: 'title-2 browse-title' }, t.title_uk || t.title_original || ''),
         el(
           'div',
