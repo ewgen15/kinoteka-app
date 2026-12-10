@@ -175,6 +175,7 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen, 
       const near = Math.min(a, 1);
       card.style.transform = `translate(${(-c * cardW * 0.03).toFixed(1)}px, ${(Math.min(a, REACH) * 26).toFixed(1)}px) rotate(${(c * 8).toFixed(2)}deg) scale(${(1 - near * 0.2).toFixed(3)})`;
       card.style.filter = `brightness(${(1 - near * 0.4).toFixed(3)})`;
+      card.style.willChange = 'transform'; // GPU-шар лише для вікна ±3, інакше iOS вбиває вкладку
       slot.style.zIndex = String(100 - Math.round(a * 10));
     }
     paintedLo = lo;
@@ -189,6 +190,7 @@ export function mountBrowse(container, { titles = [], genres = [], ctx, onOpen, 
     if (!slot || calm) return;
     slot.firstChild.style.transform = '';
     slot.firstChild.style.filter = '';
+    slot.firstChild.style.willChange = '';
     slot.style.zIndex = '';
   }
 
